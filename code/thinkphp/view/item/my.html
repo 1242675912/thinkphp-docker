@@ -1,0 +1,59 @@
+{include file="header" /}
+<div class="container">
+    <div class="page-layout">
+        <div class="sidebar">
+            <div class="sidebar-title">用户中心</div>
+            <a href="/user/profile">个人资料</a>
+            <a href="/item/my" class="active">我的拍品</a>
+            <a href="/user/bids">我的出价</a>
+            <a href="/user/watchlist">我的关注</a>
+            <a href="/user/orders">我的订单</a>
+            <a href="/user/notifications">消息通知</a>
+        </div>
+        <div class="main-content">
+            <div class="tabs">
+                <a href="/item/my" class="{if condition="$status == ''"}active{/if}">全部</a>
+                <a href="/item/my?status=active" class="{if condition="$status == 'active'"}active{/if}">竞拍中</a>
+                <a href="/item/my?status=sold" class="{if condition="$status == 'sold'"}active{/if}">已成交</a>
+                <a href="/item/my?status=ended" class="{if condition="$status == 'ended'"}active{/if}">已结束</a>
+            </div>
+
+            {if condition="count($items) > 0"}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>拍品</th>
+                            <th>当前价格</th>
+                            <th>出价次数</th>
+                            <th>状态</th>
+                            <th>结束时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {volist name="items" id="item"}
+                        <tr>
+                            <td><a href="/items/{$item.id}">{$item.title}</a></td>
+                            <td style="color:var(--primary);font-weight:600;">¥{$item.current_price}</td>
+                            <td>{$item.bid_count}</td>
+                            <td><span class="badge badge-{$item.status}">{$item->statusText()}</span></td>
+                            <td>{$item.end_time}</td>
+                            <td><a href="/items/{$item.id}" class="btn btn-sm btn-outline">查看</a></td>
+                        </tr>
+                        {/volist}
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination">{$items|raw}</div>
+            {else /}
+            <div class="empty-state">
+                <div class="icon">📦</div>
+                <h3>还没有发布拍品</h3>
+                <p><a href="/item/create" class="btn btn-primary">发布第一个拍品</a></p>
+            </div>
+            {/if}
+        </div>
+    </div>
+</div>
+{include file="footer" /}

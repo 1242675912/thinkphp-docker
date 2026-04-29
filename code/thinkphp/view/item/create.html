@@ -1,0 +1,85 @@
+{include file="header" /}
+<div class="container" style="padding:30px 15px;">
+    <div class="main-content" style="max-width:800px;margin:0 auto;">
+        <h2 style="margin-bottom:20px;">发布拍品</h2>
+        <form id="itemForm">
+            <div class="form-group">
+                <label>拍品标题</label>
+                <input type="text" name="title" class="form-control" placeholder="输入拍品标题" required>
+            </div>
+
+            <div class="form-group">
+                <label>分类</label>
+                <select name="category_id" class="form-control" required>
+                    <option value="">请选择分类</option>
+                    {volist name="categories" id="cat"}
+                    <option value="{$cat.id}">{$cat.name}</option>
+                    {/volist}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>拍品描述</label>
+                <textarea name="description" class="form-control" rows="6" placeholder="详细描述拍品信息，包括品相、来源、附件等" required></textarea>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:15px;">
+                <div class="form-group">
+                    <label>起拍价 (¥)</label>
+                    <input type="number" name="starting_price" class="form-control" step="0.01" min="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>保留价 (¥) <small style="color:var(--text-light);">(可选)</small></label>
+                    <input type="number" name="reserve_price" class="form-control" step="0.01" min="0" placeholder="0表示无保留价">
+                </div>
+                <div class="form-group">
+                    <label>加价幅度 (¥)</label>
+                    <input type="number" name="increment_amount" class="form-control" step="0.01" min="0.01" value="100">
+                </div>
+                <div class="form-group">
+                    <label>开始时间</label>
+                    <input type="datetime-local" name="start_time" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>结束时间</label>
+                    <input type="datetime-local" name="end_time" class="form-control" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>图片</label>
+                <input type="file" name="images[]" class="form-control" accept="image/*" multiple>
+                <div id="imagePreview" style="display:flex;gap:10px;margin-top:10px;"></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg">发布拍品</button>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('itemForm').onsubmit = function(e) {
+    e.preventDefault();
+    var formData = new FormData(this);
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/item/save', true);
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4) {
+            try {
+                var r = JSON.parse(xhr.responseText);
+                if (r.code === 0) {
+                    showToast('发布成功！', 'success');
+                    setTimeout(function() { window.location.href = '/items/' + r.data.id; }, 1000);
+                } else {
+                    showToast(r.msg, 'error');
+                }
+            } catch(e) {
+                showToast('服务器错误', 'error');
+            }
+        }
+    };
+    xhr.send(formData);
+};
+</script>
+
+{include file="footer" /}

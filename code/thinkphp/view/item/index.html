@@ -1,0 +1,54 @@
+{include file="header" /}
+
+<div class="categories-bar">
+    <div class="container">
+        <a href="/items" class="{if condition="$categoryId == 0"}active{/if}">全部分类</a>
+        {volist name="categories" id="cat"}
+        <a href="/items?category_id={$cat.id}&keyword={$keyword}&sort={$sort}" class="{if condition="$categoryId == $cat.id"}active{/if}">{$cat.name}</a>
+        {/volist}
+    </div>
+</div>
+
+<div class="container">
+    <div class="filter-bar">
+        <form action="/items" method="get" style="display:flex;gap:10px;flex:1;">
+            <input type="text" name="keyword" value="{$keyword}" placeholder="搜索拍品..." style="flex:1;">
+            <input type="hidden" name="category_id" value="{$categoryId}">
+            <select name="sort" onchange="this.form.submit()">
+                <option value="newest" {if condition="$sort == 'newest'"}selected{/if}>最新发布</option>
+                <option value="ending_soon" {if condition="$sort == 'ending_soon'"}selected{/if}>即将结束</option>
+                <option value="price_asc" {if condition="$sort == 'price_asc'"}selected{/if}>价格从低到高</option>
+                <option value="price_desc" {if condition="$sort == 'price_desc'"}selected{/if}>价格从高到低</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm">搜索</button>
+        </form>
+    </div>
+
+    <div class="item-grid">
+        {volist name="items" id="item" empty='暂无拍品'}
+        <a href="/items/{$item.id}" class="item-card">
+            <div class="img-wrap">
+                {if condition="$item->firstImage() != '/static/img/no-image.png'"}
+                <img src="{$item->firstImage()}" alt="{$item.title}">
+                {else /}
+                <div class="placeholder">🏺</div>
+                {/if}
+            </div>
+            <div class="card-body">
+                <div class="card-title">{$item.title}</div>
+                <div class="card-price">¥{$item.current_price} <small>起拍价 ¥{$item.starting_price}</small></div>
+                <div class="card-meta">
+                    <span>{$item->timeRemaining()}</span>
+                    <span>{$item.bid_count} 次出价</span>
+                </div>
+            </div>
+        </a>
+        {/volist}
+    </div>
+
+    <div class="pagination">
+        {$items|raw}
+    </div>
+</div>
+
+{include file="footer" /}

@@ -1,0 +1,178 @@
+{include file="header" /}
+<div class="container">
+    <div class="item-detail">
+        <div class="gallery">
+            <div class="main-img">
+                {if condition="$item->firstImage() != '/static/img/no-image.png'"}
+                <img src="{$item->firstImage()}" alt="{$item.title}">
+                {else /}
+                <span>🏺</span>
+                {/if}
+            </div>
+        </div>
+        <div class="info-panel">
+            <h1>{$item.title}</h1>
+            <div class="price-display">
+                <div class="label">当前出价</div>
+                <div class="amount">¥{$item.current_price}</div>
+                <div style="font-size:13px;color:var(--text-light);margin-top:4px;">
+                    起拍价 ¥{$item.starting_price}
+                    {if condition="$item.reserve_price > 0"}
+                    &nbsp;|&nbsp; 保留价 ¥{$item.reserve_price}
+                    {/if}
+                    &nbsp;|&nbsp; 加价幅度 ¥{$item.increment_amount}
+                </div>
+            </div>
+
+            <div class="meta-row">
+                <span class="label">状态</span>
+                <span><span class="badge badge-{$item.status}">{$item->statusText()}</span></span>
+            </div>
+            <div class="meta-row">
+                <span class="label">剩余时间</span>
+                <span style="color:var(--primary);font-weight:600;">{$item->timeRemaining()}</span>
+            </div>
+            <div class="meta-row">
+                <span class="label">结束时间</span>
+                <span>{$item.end_time}</span>
+            </div>
+            <div class="meta-row">
+                <span class="label">发布者</span>
+                <span>{$item.seller.username}</span>
+            </div>
+            <div class="meta-row">
+                <span class="label">分类</span>
+                <span>{$item.category.name}</span>
+            </div>
+            <div class="meta-row">
+                <span class="label">出价次数</span>
+                <span>{$item.bid_count} 次</span>
+            </div>
+            <div class="meta-row">
+                <span class="label">浏览</span>
+                <span>{$item.view_count} 次</span>
+            </div>
+
+            {if condition="$item.status == 'active' && strtotime($item.end_time) > time()"}
+            {if condition="$currentUser && $currentUser->id != $item.seller_id"}
+            <form id="bidForm" class="bid-form">
+                <input type="hidden" name="item_id" value="{$item.id}">
+                <input type="number" name="amount" id="bidAmount"
+                       value="{$item.current_price + $item.increment_amount}"
+                       step="{$item.increment_amount}"
+                       min="{$item.current_price + $item.increment_amount}"
+                       required>
+                <button type="submit">出价</button>
+            </form>
+            <div style="display:flex;gap:10px;margin-top:10px;">
+                {if condition="$currentUser"}
+                <button class="btn btn-outline btn-sm" id="watchlistBtn" data-item-id="{$item.id}" style="flex:1;">
+                    {if condition="$inWatchlist"}★ 已关注{else}☆ 关注{/if}
+                </button>
+                {/if}
+            </div>
+            {elseif condition="!$currentUser"}
+            <div class="alert alert-info" style="margin-top:15px;">
+                <a href="/auth/login">登录</a> 后参与竞拍
+            </div>
+            {/if}
+            {/if}
+
+            {if condition="$item.description"}
+            <div style="margin-top:20px;">
+                <h4 style="margin-bottom:8px;">拍品描述</h4>
+                <div style="font-size:14px;color:var(--text-light);line-height:1.8;white-space:pre-wrap;">
+                    {$item.description}
+                </div>
+            </div>
+            {/if}
+        </div>
+    </div>
+
+    <div class="section-title"><span>出价记录</span></div>
+    <div class="bid-history" style="margin-bottom:30px;">
+        {if condition="count($bids) > 0"}
+        <table>
+            <thead>
+                <tr>
+                    <th>出价者</th>
+                    <th>出价金额</th>
+                    <th>时间</th>
+                </tr>
+            </thead>
+            <tbody>
+                {volist name="bids" id="bid"}
+                <tr>
+                    <td>{$bid.user.username}</td>
+                    <td style="color:var(--primary);font-weight:600;">¥{$bid.amount}</td>
+                    <td>{$bid.create_time}</td>
+                </tr>
+                {/volist}
+            </tbody>
+        </table>
+        {else /}
+        <div class="empty-state">
+            <div class="icon">📋</div>
+            <h3>暂无出价记录</h3>
+            <p>快来成为第一个出价者</p>
+        </div>
+        {/if}
+    </div>
+
+    {if condition="count($relatedItems) > 0"}
+    <div class="section-title"><span>相关推荐</span></div>
+    <div class="item-grid">
+        {volist name="relatedItems" id="ri"}
+        <a href="/items/{$ri.id}" class="item-card">
+            <div class="img-wrap">
+                {if condition="$ri->firstImage() != '/static/img/no-image.png'"}
+                <img src="{$ri->firstImage()}" alt="{$ri.title}">
+                {else /}
+                <div class="placeholder">🏺</div>
+                {/if}
+            </div>
+            <div class="card-body">
+                <div class="card-title">{$ri.title}</div>
+                <div class="card-price">¥{$ri.current_price}</div>
+                <div class="card-meta"><span>{$ri->timeRemaining()}</span></div>
+            </div>
+        </a>
+        {/volist}
+    </div>
+    {/if}
+</div>
+
+<script>
+document.getElementById('bidForm') && document.getElementById('bidForm').onsubmit = function(e) {
+    e.preventDefault();
+    var data = {
+        item_id: this.item_id.value,
+        amount: this.amount.value
+    };
+    ajax('/api/bid/place', data, function(r) {
+        if (r.code === 0) {
+            showToast('出价成功！', 'success');
+            setTimeout(function() { location.reload(); }, 1000);
+        } else {
+            showToast(r.msg, 'error');
+        }
+    });
+};
+
+document.getElementById('watchlistBtn') && document.getElementById('watchlistBtn').onclick = function() {
+    ajax('/api/user/watchlist/toggle', {item_id: this.dataset.itemId}, function(r) {
+        if (r.code === 0) {
+            if (r.data.watchlisted) {
+                document.getElementById('watchlistBtn').textContent = '★ 已关注';
+            } else {
+                document.getElementById('watchlistBtn').textContent = '☆ 关注';
+            }
+            showToast(r.msg, 'success');
+        } else {
+            showToast(r.msg, 'error');
+        }
+    });
+};
+</script>
+
+{include file="footer" /}

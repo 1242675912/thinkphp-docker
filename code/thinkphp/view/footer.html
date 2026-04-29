@@ -1,0 +1,63 @@
+<div class="footer">
+    <div class="container">
+        <p>&copy; 2026 拍卖商城 - ThinkPHP Auction System</p>
+    </div>
+</div>
+<script>
+function showToast(msg, type) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast toast-' + type + ' show';
+    setTimeout(function() { t.classList.remove('show'); }, 3000);
+}
+
+function ajax(url, data, cb) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', url, true);
+    xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4) {
+            if (xhr.status === 200) {
+                try {
+                    cb(JSON.parse(xhr.responseText));
+                } catch(e) {
+                    cb({code: 1, msg: '服务器错误'});
+                }
+            } else {
+                cb({code: 1, msg: '网络错误'});
+            }
+        }
+    };
+    var params = [];
+    for (var k in data) {
+        if (data.hasOwnProperty(k)) {
+            params.push(encodeURIComponent(k) + '=' + encodeURIComponent(data[k]));
+        }
+    }
+    xhr.send(params.join('&'));
+}
+
+// Update notification count
+function updateNotifCount() {
+    var badge = document.getElementById('notifCount');
+    if (!badge) return;
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', '/api/user/unread-count', true);
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4 && xhr.status === 200) {
+            try {
+                var r = JSON.parse(xhr.responseText);
+                if (r.code === 0 && r.count > 0) {
+                    badge.textContent = r.count;
+                } else {
+                    badge.textContent = '';
+                }
+            } catch(e) {}
+        }
+    };
+    xhr.send();
+}
+setInterval(updateNotifCount, 30000);
+</script>
+</body>
+</html>

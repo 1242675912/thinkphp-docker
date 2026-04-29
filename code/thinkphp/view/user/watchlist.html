@@ -1,0 +1,48 @@
+{include file="header" /}
+<div class="container">
+    <div class="page-layout">
+        <div class="sidebar">
+            <div class="sidebar-title">用户中心</div>
+            <a href="/user/profile">个人资料</a>
+            <a href="/item/my">我的拍品</a>
+            <a href="/user/bids">我的出价</a>
+            <a href="/user/watchlist" class="active">我的关注</a>
+            <a href="/user/orders">我的订单</a>
+            <a href="/user/notifications">消息通知</a>
+        </div>
+        <div class="main-content">
+            <h2 style="margin-bottom:20px;">我的关注</h2>
+            {if condition="count($items) > 0"}
+            <div class="item-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr));">
+                {volist name="items" id="item"}
+                <a href="/items/{$item.id}" class="item-card">
+                    <div class="img-wrap">
+                        {if condition="$item->firstImage() != '/static/img/no-image.png'"}
+                        <img src="{$item->firstImage()}" alt="{$item.title}">
+                        {else /}
+                        <div class="placeholder">🏺</div>
+                        {/if}
+                    </div>
+                    <div class="card-body">
+                        <div class="card-title">{$item.title}</div>
+                        <div class="card-price">¥{$item.current_price}</div>
+                        <div class="card-meta">
+                            <span>{$item->timeRemaining()}</span>
+                            <span>{$item.bid_count} 次出价</span>
+                        </div>
+                    </div>
+                </a>
+                {/volist}
+            </div>
+            <div class="pagination">{$items|raw}</div>
+            {else /}
+            <div class="empty-state">
+                <div class="icon">❤️</div>
+                <h3>暂无关注的拍品</h3>
+                <p><a href="/items">浏览拍品</a> 并关注感兴趣的</p>
+            </div>
+            {/if}
+        </div>
+    </div>
+</div>
+{include file="footer" /}

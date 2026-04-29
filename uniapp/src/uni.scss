@@ -1,0 +1,64 @@
+/* B2B 商城主题变量 */
+$uni-color-primary: #2979FF;
+$uni-color-success: #18bc37;
+$uni-color-warning: #f0ad4e;
+$uni-color-error: #dd524d;
+$uni-color-price: #dd524d;
+
+$uni-text-color: #333333;
+$uni-text-color-secondary: #666666;
+$uni-text-color-grey: #999999;
+
+$uni-bg-color: #FFFFFF;
+$uni-bg-color-grey: #F5F5F5;
+$uni-bg-color-hover: #f1f1f1;
+
+$uni-font-size-sm: 24rpx;
+$uni-font-size-base: 28rpx;
+$uni-font-size-lg: 32rpx;
+
+$uni-border-color: #EDEDED;
+$uni-border-radius-sm: 8rpx;
+$uni-border-radius-base: 12rpx;
+$uni-border-radius-lg: 16rpx;
+
+$uni-spacing-sm: 20rpx;
+$uni-spacing-base: 30rpx;
+$uni-spacing-lg: 40rpx;
+
+.flex-row {
+	display: flex;
+	flex-direction: row;
+}
+
+.flex-col {
+	display: flex;
+	flex-direction: column;
+}
+
+.flex-1 {
+	flex: 1;
+}
+
+.items-center {
+	align-items: center;
+}
+
+.justify-center {
+	justify-content: center;
+}
+
+.justify-between {
+	justify-content: space-between;
+}
+
+.text-ellipsis {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.safe-bottom {
+	padding-bottom: constant(safe-area-inset-bottom);
+	padding-bottom: env(safe-area-inset-bottom);
+}

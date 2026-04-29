@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  nginx:
+    image: nginx:latest
+    container_name: tp-nginx
+    ports:
+      - "8081:80"
+    volumes:
+      - ./nginx-conf:/etc/nginx/conf.d
+      - ./code:/var/www/html:ro
+    depends_on:
+      - php
+    networks:
+      - tp-net
+
+  php:
+    image: lnmp-thinkphp:latest
+    container_name: tp-php
+    volumes:
+      - ./code:/var/www/html
+    networks:
+      - tp-net
+
+  mysql:
+    image: mysql:5.7
+    container_name: tp-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: thinkphp
+      MYSQL_CHARACTER_SET_SERVER: utf8mb4
+      MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - tp-net
+
+networks:
+  tp-net:
+    driver: bridge
+
+volumes:
+  mysql-data:

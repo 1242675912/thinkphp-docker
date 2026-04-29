@@ -1,0 +1,49 @@
+{include file="header" /}
+<div class="container" style="padding:30px 15px;">
+    <div class="main-content" style="max-width:800px;margin:0 auto;">
+        <h2 style="margin-bottom:20px;">订单详情</h2>
+        <div class="meta-row"><span class="label">订单号</span><span>{$order.order_no}</span></div>
+        <div class="meta-row"><span class="label">拍品</span><span><a href="/items/{$order.item_id}">{$order.item.title}</a></span></div>
+        <div class="meta-row"><span class="label">金额</span><span style="color:var(--primary);font-weight:600;">¥{$order.amount}</span></div>
+        <div class="meta-row"><span class="label">状态</span><span><span class="badge badge-{$order.status}">{$order->statusText()}</span></span></div>
+        <div class="meta-row"><span class="label">创建时间</span><span>{$order.create_time}</span></div>
+        {if condition="$order.payment_time"}<div class="meta-row"><span class="label">付款时间</span><span>{$order.payment_time}</span></div>{/if}
+        {if condition="$order.delivery_time"}<div class="meta-row"><span class="label">发货时间</span><span>{$order.delivery_time}</span></div>{/if}
+
+        {if condition="$order.status == 'pending_payment'"}
+        <div style="margin-top:20px;">
+            <a href="javascript:;" class="btn btn-success btn-lg" id="payBtn">立即付款</a>
+        </div>
+        {elseif condition="$order.status == 'delivered'"}
+        <div style="margin-top:20px;">
+            <a href="javascript:;" class="btn btn-primary" id="confirmBtn">确认收货</a>
+        </div>
+        {/if}
+    </div>
+</div>
+<script>
+document.getElementById('payBtn') && document.getElementById('payBtn').onclick = function() {
+    if (!confirm('确认支付 ¥{$order.amount}？')) return;
+    ajax('/api/order/pay', {order_id: {$order.id}}, function(r) {
+        if (r.code === 0) {
+            showToast('支付成功', 'success');
+            setTimeout(function() { location.reload(); }, 1000);
+        } else {
+            showToast(r.msg, 'error');
+        }
+    });
+};
+
+document.getElementById('confirmBtn') && document.getElementById('confirmBtn').onclick = function() {
+    if (!confirm('确认已收到商品？')) return;
+    ajax('/api/order/confirm', {order_id: {$order.id}}, function(r) {
+        if (r.code === 0) {
+            showToast('已确认收货', 'success');
+            setTimeout(function() { location.reload(); }, 1000);
+        } else {
+            showToast(r.msg, 'error');
+        }
+    });
+};
+</script>
+{include file="footer" /}

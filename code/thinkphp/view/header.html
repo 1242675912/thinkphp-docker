@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拍卖商城</title>
+    <link rel="stylesheet" href="/static/css/auction.css">
+</head>
+<body>
+<div class="header">
+    <div class="container header-inner">
+        <a href="/" class="logo">拍<span>卖</span>商城</a>
+        <div class="nav">
+            <a href="/">首页</a>
+            <a href="/items">全部拍品</a>
+            {if condition="$currentUser"}
+            <a href="/item/create">发布拍品</a>
+            {/if}
+        </div>
+        <div class="header-right">
+            {if condition="$currentUser"}
+            <a href="/user/notifications" class="notif-badge">
+                消息
+                <span class="badge" id="notifCount">{if condition="$currentUser->unreadNotificationCount() > 0"}{$currentUser->unreadNotificationCount()}{/if}</span>
+            </a>
+            <div class="user-dropdown">
+                <a href="javascript:;">{$currentUser.username} <span style="font-size:10px;">&#9660;</span></a>
+                <div class="user-dropdown-menu">
+                    <a href="/user/profile">个人中心</a>
+                    <a href="/user/bids">我的出价</a>
+                    <a href="/user/watchlist">我的关注</a>
+                    <a href="/user/orders">我的订单</a>
+                    <a href="/item/my">我的拍品</a>
+                    {if condition="$currentUser->role == 'admin'"}
+                    <a href="/admin" style="color:var(--primary);">管理后台</a>
+                    {/if}
+                    <a href="/auth/logout">退出登录</a>
+                </div>
+            </div>
+            {else /}
+            <a href="/auth/login">登录</a>
+            <a href="/auth/register" class="btn btn-primary btn-sm">注册</a>
+            {/if}
+        </div>
+    </div>
+</div>
+<div id="toast" class="toast"></div>

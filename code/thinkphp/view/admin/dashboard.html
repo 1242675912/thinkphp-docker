@@ -1,0 +1,85 @@
+{include file="header" /}
+<div class="container">
+    <div class="page-layout">
+        <div class="sidebar">
+            <div class="sidebar-title">管理后台</div>
+            <a href="/admin" class="active">控制面板</a>
+            <a href="/admin/users">用户管理</a>
+            <a href="/admin/items">拍品管理</a>
+            <a href="/admin/orders">订单管理</a>
+            <a href="/admin/categories">分类管理</a>
+        </div>
+        <div class="main-content">
+            <h2 style="margin-bottom:20px;">控制面板</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="number">{$stats.users}</div>
+                    <div class="label">注册用户</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">{$stats.activeItems}</div>
+                    <div class="label">竞拍中</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">{$stats.items}</div>
+                    <div class="label">总拍品</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">{$stats.orders}</div>
+                    <div class="label">总订单</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">{$stats.pendingOrders}</div>
+                    <div class="label">待付款</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">¥{$stats.totalRevenue}</div>
+                    <div class="label">总收入</div>
+                </div>
+            </div>
+
+            <div class="section-title" style="font-size:16px;margin-top:10px;">最新拍品</div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>ID</th><th>标题</th><th>卖家</th><th>价格</th><th>状态</th><th>时间</th></tr>
+                    </thead>
+                    <tbody>
+                        {volist name="recentItems" id="item"}
+                        <tr>
+                            <td>{$item.id}</td>
+                            <td><a href="/items/{$item.id}">{$item.title}</a></td>
+                            <td>{$item.seller.username}</td>
+                            <td>¥{$item.current_price}</td>
+                            <td><span class="badge badge-{$item.status}">{$item->statusText()}</span></td>
+                            <td><small>{$item.create_time}</small></td>
+                        </tr>
+                        {/volist}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section-title" style="font-size:16px;margin-top:20px;">最新订单</div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>订单号</th><th>拍品</th><th>买家</th><th>金额</th><th>状态</th><th>时间</th></tr>
+                    </thead>
+                    <tbody>
+                        {volist name="recentOrders" id="order"}
+                        <tr>
+                            <td><small>{$order.order_no}</small></td>
+                            <td>{$order.item.title}</td>
+                            <td>{$order.buyer.username}</td>
+                            <td>¥{$order.amount}</td>
+                            <td><span class="badge badge-{$order.status}">{$order->statusText()}</span></td>
+                            <td><small>{$order.create_time}</small></td>
+                        </tr>
+                        {/volist}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{include file="footer" /}

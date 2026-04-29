@@ -1,0 +1,77 @@
+{include file="header" /}
+
+<div class="hero">
+    <div class="container">
+        <h1>发现珍品, 竞拍心仪好物</h1>
+        <p>在线拍卖平台，汇聚艺术品、收藏品、奢侈品等各类珍品</p>
+        <form action="/items" method="get" class="search-box">
+            <input type="text" name="keyword" placeholder="搜索拍品...">
+            <button type="submit">搜索</button>
+        </form>
+    </div>
+</div>
+
+<div class="categories-bar">
+    <div class="container">
+        <a href="/items" class="active">全部分类</a>
+        {volist name="categories" id="cat"}
+        <a href="/items?category_id={$cat.id}">{$cat.name}</a>
+        {/volist}
+    </div>
+</div>
+
+<div class="container">
+    <div class="section-title">
+        <span>即将结束</span>
+        <a href="/items?sort=ending_soon" class="more">查看更多 &raquo;</a>
+    </div>
+    <div class="item-grid">
+        {volist name="activeItems" id="item" empty="暂时没有拍卖品"}
+        <a href="/items/{$item.id}" class="item-card">
+            <div class="img-wrap">
+                {if condition="$item->firstImage() != '/static/img/no-image.png'"}
+                <img src="{$item->firstImage()}" alt="{$item.title}">
+                {else /}
+                <div class="placeholder">🏺</div>
+                {/if}
+            </div>
+            <div class="card-body">
+                <div class="card-title">{$item.title}</div>
+                <div class="card-price">¥{$item.current_price} <small>起拍价 ¥{$item.starting_price}</small></div>
+                <div class="card-meta">
+                    <span>{$item->timeRemaining()}</span>
+                    <span>{$item.bid_count} 次出价</span>
+                </div>
+            </div>
+        </a>
+        {/volist}
+    </div>
+
+    <div class="section-title">
+        <span>热门拍品</span>
+        <a href="/items" class="more">查看更多 &raquo;</a>
+    </div>
+    <div class="item-grid">
+        {volist name="hotItems" id="item"}
+        <a href="/items/{$item.id}" class="item-card">
+            <div class="img-wrap">
+                {if condition="$item->firstImage() != '/static/img/no-image.png'"}
+                <img src="{$item->firstImage()}" alt="{$item.title}">
+                {else /}
+                <div class="placeholder">🏺</div>
+                {/if}
+            </div>
+            <div class="card-body">
+                <div class="card-title">{$item.title}</div>
+                <div class="card-price">¥{$item.current_price} <small>起拍价 ¥{$item.starting_price}</small></div>
+                <div class="card-meta">
+                    <span>{$item->timeRemaining()}</span>
+                    <span>{$item.view_count} 次浏览</span>
+                </div>
+            </div>
+        </a>
+        {/volist}
+    </div>
+</div>
+
+{include file="footer" /}

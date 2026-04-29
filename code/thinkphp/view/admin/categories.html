@@ -1,0 +1,85 @@
+{include file="header" /}
+<div class="container">
+    <div class="page-layout">
+        <div class="sidebar">
+            <div class="sidebar-title">管理后台</div>
+            <a href="/admin">控制面板</a>
+            <a href="/admin/users">用户管理</a>
+            <a href="/admin/items">拍品管理</a>
+            <a href="/admin/orders">订单管理</a>
+            <a href="/admin/categories" class="active">分类管理</a>
+        </div>
+        <div class="main-content">
+            <h2 style="margin-bottom:20px;">分类管理</h2>
+
+            <form id="categoryForm" style="display:flex;gap:10px;margin-bottom:20px;">
+                <input type="hidden" name="id" id="catId">
+                <input type="text" name="name" id="catName" class="form-control" placeholder="分类名称" required style="max-width:200px;">
+                <input type="text" name="sort_order" id="catOrder" class="form-control" placeholder="排序" value="0" style="max-width:80px;">
+                <input type="text" name="description" id="catDesc" class="form-control" placeholder="描述" style="max-width:300px;">
+                <button type="submit" class="btn btn-primary btn-sm">保存</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="cancelEdit" style="display:none;">取消</button>
+            </form>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>ID</th><th>名称</th><th>描述</th><th>排序</th><th>操作</th></tr>
+                    </thead>
+                    <tbody>
+                        {volist name="categories" id="cat"}
+                        <tr>
+                            <td>{$cat.id}</td>
+                            <td>{$cat.name}</td>
+                            <td>{$cat.description}</td>
+                            <td>{$cat.sort_order}</td>
+                            <td>
+                                <a href="javascript:;" class="btn btn-sm btn-outline" onclick="editCat({$cat.id},'{$cat.name}','{$cat.sort_order}','{$cat.description}')">编辑</a>
+                                <a href="javascript:;" class="btn btn-sm btn-secondary" onclick="deleteCat({$cat.id})">删除</a>
+                            </td>
+                        </tr>
+                        {/volist}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+document.getElementById('categoryForm').onsubmit = function(e) {
+    e.preventDefault();
+    var data = {
+        id: this.id.value,
+        name: this.name.value,
+        sort_order: this.sort_order.value,
+        description: this.description.value
+    };
+    ajax('/api/admin/category/save', data, function(r) {
+        if (r.code === 0) { showToast('保存成功', 'success'); location.reload(); }
+        else { showToast(r.msg, 'error'); }
+    });
+};
+
+function editCat(id, name, order, desc) {
+    document.getElementById('catId').value = id;
+    document.getElementById('catName').value = name;
+    document.getElementById('catOrder').value = order;
+    document.getElementById('catDesc').value = desc;
+    document.getElementById('cancelEdit').style.display = 'inline-block';
+}
+
+document.getElementById('cancelEdit').onclick = function() {
+    document.getElementById('categoryForm').reset();
+    document.getElementById('catId').value = '';
+    this.style.display = 'none';
+};
+
+function deleteCat(id) {
+    if (!confirm('确定要删除此分类？')) return;
+    ajax('/api/admin/category/delete', {id: id}, function(r) {
+        if (r.code === 0) { showToast('删除成功', 'success'); location.reload(); }
+        else { showToast(r.msg, 'error'); }
+    });
+}
+</script>
+{include file="footer" /}
